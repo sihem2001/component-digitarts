@@ -1,0 +1,63 @@
+[
+  {
+    "civil": {
+      "nom": "Sarah","prenom": "Mebarki", 
+      "address": "12 Rue des Roses, Alger", 
+      "wilayaCode": "16",  "wilaya": "Alger",
+      "nin": "969814163254789",
+
+      "situationF":"celibataire",
+      "dateMariage": null, "conjoint": null,
+      
+      "cin": "163254789","cinDate": "2015-07-20",
+      "cinCom": "163", "cinComName": "Bab El Oued",
+      "cinWillName": "Alger","cinWillCode": "16",
+
+      "birthday": "1996-08-14",
+      "sexe": "femme", "birthWilName": "Alger",
+      "birthCom": "163", "birthComName": "Bab El Oued",
+      "birthActnum": "254",
+      "father": "Mohamed Mebarki",
+      "mother": "Nadia Bensalem", 
+
+
+
+      "nomAr": "مباركي",
+      "prenomAr": "سارة",
+      "ynomAr": "كوكو",
+      "fatherAr": "محمد مباركي",
+      "motherAr": "نادية بن سالم",
+      "partnerAr": null,
+      "addressAr": "12 شارع الزهور، الجزائر"
+
+    },
+    "professionel": {
+      "recruted": "2025-04-17",
+      "depart": null,
+      "tel1": "0676586129",
+      "tel2": "0550321456",
+      "email": "sarah.mebarki@example.com",
+      "contract": "Contrat CDD",
+      "contractNumber": "CTR-2025-0417",
+      "contractType": "0",
+      "contractStart": "2025-04-17",
+      "contractEnd": "2026-04-14",
+      "postName": "Infographiste",
+      "companyName": "Company 13",
+      "salary": "40000",
+      "prime": "7000",
+      "panier": "5000",
+      "primeTransport": "5000"
+    }, 
+    "cotisation": {
+      "nss": "163079812345",
+      "dateCotisation": "2025-05-01"
+    },
+    "banque": {
+      "bank": "BDL",
+      "bankName": "Banque de Développement Local",
+      "bankAccount": "163000145879652314"
+    }
+  }
+]
+
