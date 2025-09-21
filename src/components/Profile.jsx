@@ -60,13 +60,13 @@ const handleCotisationFieldChange = (index, newValue) => {
 
 return (
     <div>
-        <Typography variant="h4" sx={{ mb: 1, textAlign: 'center', color: 'primary.main' , fontWeight: 700,letterSpacing: '1px', textShadow: '0 2px 4px rgba(0,0,0,0.1)'}}>
+        <Typography variant="h4" sx={{ mb: 1, textAlign: 'center', color: 'primary.main' , fontWeight: 700, paddingBottom:'30px',letterSpacing: '1px', textShadow: '0 2px 4px rgba(0,0,0,0.1)'}}>
         Profil de {user.civil.nom} {user.civil.prenom}
         </Typography>
 
     <Grid container spacing={2}  >
 
-    <Grid item xs={12} md={8} lg={5}>
+    <Grid item xs={8} md={9} lg={5}>
     <InfoSection
             title={language === 'fr' ? "Informations Générales" : "المعلومات العامة"} 
             fields={generalInfoFields}  
@@ -77,7 +77,7 @@ return (
     />
     </Grid>
 
-    <Grid  item xs={12} md={8} lg={4}>
+    <Grid  item xs={8} md={9} lg={4}>
     <InfoSection
             title="Professionnel"
             fields={professionalInfoFields}
@@ -86,7 +86,7 @@ return (
     />
     </Grid>
 
-    <Grid item xs={12} md={2} lg={3}>
+    <Grid item xs={8} md={9} lg={3}>
     <InfoSection
             title="Cotisation || Banque"
             fields={cotisationBankFields}

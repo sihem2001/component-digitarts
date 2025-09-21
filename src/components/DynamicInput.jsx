@@ -11,13 +11,55 @@ const DynamicInput = ({ value, label, onChange, language, type = "text", options
         setLocalValue(value ?? '');
     }, [value]);
 
+// fonction pour formater les nombres avec espaces \
+const formatNumber = (num) => {
+    if(!num || isNaN(num)) return ''
+        return new Intl.NumberFormat('fr-FR', 
+            {
+            style: 'decimal',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2     
+            }
+        ).format(num).replace(/,/g, ' ');
+    }
+
+// fonction pour detecter un champ de montant
+const isNumber = () => {
+    const labelLower = label.toLowerCase();
+    return labelLower.includes('salaire') || labelLower.includes('prime') || 
+    labelLower.includes('cotisation') || labelLower.includes('montant');
+};
+
+// afficher avec formatage
+const getDisplayValue = () => {
+    if (!value && value !== 0) return '—';
+    if((type === "number" ||isNumber()) && !isNaN(value)){
+        const formatted = formatNumber(value);
+        return isNumber()? `${formatted} DZD` : formatted;
+    }
+    return value;
+}
+// nettoyer l'input numerique
+const cleanNumericInput = (input) => {
+    return input.toString().replace(/\s/g, '').replace(/[^\d.,]/g, '');
+}
+
+//  effect 
     const handleClick = () => {
         setIsEditing(true);
     };
 
     const handleBlur = () => {
         setIsEditing(false);
-        onChange(localValue);
+
+        if (type === "number" || isNumber()){
+            const cleanedValue = cleanNumericInput(localValue);
+            const numericValue = parseFloat(cleanedValue.replace(',', '.'));
+            onChange(isNaN(numericValue) ? '' : numericValue);
+        }else{
+            onChange(localValue);
+        }
+        
     };
 
     const handleKeyDown = (e) => {
@@ -26,16 +68,38 @@ const DynamicInput = ({ value, label, onChange, language, type = "text", options
         }
     };
 
+    const handleChange = (e) => {
+        let inputValue = e.target.value;
+
+        // Pour les champs numériques et monétaires
+        if(type === "number" || isNumber()){
+            // Enlever les caractères non-numériques sauf . et ,
+            inputValue = inputValue.replace(/[^\d.,]/g, '');
+            // Remplacer virgule par point
+            inputValue = inputValue.replace(',', '.');
+            // Un seul point décimal
+            const parts = inputValue.split('.');
+            if (parts.length > 2) {
+                inputValue = parts[0] + '.' + parts.slice(1).join('');
+            }
+        }
+        setLocalValue(inputValue);
+    }
+
+
+
+
+// input type 
     const typeChoice = () => {
         if (type === "text" || type === "number" || type === "date") {
             return (
                 <TextField
-                    type={type} 
+                    type={isNumber()? "text" : type} 
                     autoFocus
                     fullWidth
                     label={label}
                     value={localValue}
-                    onChange={(e) => setLocalValue(e.target.value)}
+                    onChange={handleChange}
                     onBlur={handleBlur}
                     onKeyDown={handleKeyDown}
                     size="small"
@@ -45,7 +109,7 @@ const DynamicInput = ({ value, label, onChange, language, type = "text", options
                     shrink: true,
                     style: {
                     fontFamily: language === 'ar' ? 'Cairo, Arial, Tahoma, sans-serif': 'Roboto, Arial, sans-serif'}
-}}
+                    }}
                     sx={{
                         letterSpacing: '1px',
                         minWidth: '100px',
@@ -75,7 +139,6 @@ const DynamicInput = ({ value, label, onChange, language, type = "text", options
                             textAlign: language === 'ar' ? 'right' : 'left',
                             fontFamily: language === 'ar' ? 'Cairo, Arial, Tahoma, sans-serif' : 'Roboto, Arial, sans-serif',
                             fontSize: '13px',
-
                             lineHeight: '1.2',
                             color: '#333',
                             '&:focus': {
@@ -116,7 +179,6 @@ const DynamicInput = ({ value, label, onChange, language, type = "text", options
                     sx={{
                         width: '100%',
                         '& .MuiInputBase-root': {
-
                             width: '100%',
                         },
                         '& .MuiAutocomplete-inputRoot': {
@@ -135,18 +197,37 @@ const DynamicInput = ({ value, label, onChange, language, type = "text", options
                     }}
                     id="size-small-standard"
                     size="small"
-                    value={value}
+                    value={localValue}
                     options={options}
+                    getOptionLabel={(option) => option.label}
+                    isOptionEqualToValue={(option, value) => option.id === value.id}
                     onChange={(e, newValue) => {
-                        setLocalValue(newValue);
-                        onChange(newValue);
+                        setLocalValue(newValue || '');
+                        onChange(newValue || '');
                     }}
+                    onInputChange={(e, newInputValue) => {
+                        setLocalValue(newInputValue);
+                    }}
+                    onBlur={handleBlur}
+                    onKeyDown={handleKeyDown}
                     renderInput={(params) => (
                         <TextField
                             {...params}
                             variant="standard"
                             label={label}
                             size="small"
+                            InputLabelProps={{
+                                style: {
+                                    fontFamily: language === 'ar' ? 'Cairo, Arial, Tahoma, sans-serif' : 'Roboto, Arial, sans-serif'
+                                }
+                            }}
+                            sx={{
+                                '& .MuiInputBase-input': {
+                                    direction: language === 'ar' ? 'rtl' : 'ltr',
+                                    textAlign: language === 'ar' ? 'right' : 'left',
+                                    fontFamily: language === 'ar' ? 'Cairo, Arial, Tahoma, sans-serif' : 'Roboto, Arial, sans-serif',
+                                },
+                            }}
                         />
                     )}
                 />
@@ -157,7 +238,7 @@ const DynamicInput = ({ value, label, onChange, language, type = "text", options
     return (
         <Box
             sx={{
-                minWidth: "200",      
+                minWidth: "100%",   
                 borderRadius: 1,
                 transition: 'all 0.2s ease',
                 display: 'flex',
@@ -172,7 +253,7 @@ const DynamicInput = ({ value, label, onChange, language, type = "text", options
         >
             {isEditing ? (
                 // pour que l'input ne depasse pas la taille de card 
-                <Box sx={{ width: '50%'}} >
+                <Box sx={{ width: '100%'}} >
                     {typeChoice()}
                 </Box>
             ) : (
@@ -207,7 +288,7 @@ const DynamicInput = ({ value, label, onChange, language, type = "text", options
                             fontFamily: language === 'ar' ? 'Cairo, Arial, Tahoma, sans-serif' : 'Roboto, Arial, sans-serif',
                             direction: language === 'ar' ? 'rtl' : 'ltr',
                             textAlign: language === 'ar' ? 'right' : 'left',
-                            fontSize: '10px',
+                            fontSize: '9px',
                             fontWeight: 100,
                             color: '#666',
                             textTransform: 'uppercase',
@@ -228,7 +309,7 @@ const DynamicInput = ({ value, label, onChange, language, type = "text", options
                             fontFamily: language === 'ar' ? 'Cairo, Arial, Tahoma, sans-serif' : 'Roboto, Arial, sans-serif',
                             lineHeight: 1,
                             fontSize: '10px',
-                            fontWeight: 200,
+                            fontWeight: isNumber() ? 500 : 300,
                             color: value ? '#333' : '#999',
                             py: 0.5,
                             transition: 'color 0.2s ease',
@@ -237,7 +318,8 @@ const DynamicInput = ({ value, label, onChange, language, type = "text", options
                             }
                         }}
                     >
-                        {value || '—'}
+
+                        {getDisplayValue()}
                     </Typography>
                 </Box>
             )}
